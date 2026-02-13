@@ -7,6 +7,15 @@ import { Button } from "@/components/ui/button"
 import { ArrowUpIcon } from "lucide-react"
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import { SpinningText } from "@/components/ui/spinning-text"
+  import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   Navbar,
   NavBody,
@@ -23,54 +32,30 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Link
+  useNavigate
+
+
 } from "react-router-dom";
 
-import { ThirdPartyPreBuiltUI } from 'supertokens-auth-react/recipe/thirdparty/prebuiltui';
-import SuperTokens, { SuperTokensWrapper } from "supertokens-auth-react";
-import ThirdParty, {Github, Google, Facebook, Apple} from "supertokens-auth-react/recipe/thirdparty";
-import Session from "supertokens-auth-react/recipe/session";
-
-import { getSuperTokensRoutesForReactRouterDom } from "supertokens-auth-react/ui";
-import * as reactRouterDom from "react-router-dom";
 
 
-SuperTokens.init({
-    appInfo: { 
-        // learn more about this on https://supertokens.com/docs/references/frontend-sdks/reference#sdk-configuration
-        appName: "Hello",
-        apiDomain: "http://localhost:3000",
-        websiteDomain: "http://localhost:5173",
-        apiBasePath: "/auth",
-        websiteBasePath: "/auth",
-    },
-    recipeList: [
-        ThirdParty.init({
-            signInAndUpFeature: {
-                providers: [
-                    Github.init(),
-                    Google.init(),
-                    Facebook.init(),
-                    Apple.init(),
-                ]
-            }
-        }),
-        Session.init()
-    ]
-});
+import { analyze } from "../../api/analyze";
+
+
 class App extends React.Component {
     render() {
         return (
-            <SuperTokensWrapper>
+            
                 <BrowserRouter>
                     <Routes>
-                        {/*This renders the login UI on the /auth route*/}
-                        {getSuperTokensRoutesForReactRouterDom(reactRouterDom, [ThirdPartyPreBuiltUI])}
-                        {/*Your app routes*/}
+                        
+                       
                         <Route path="/" element={<A/>}/>
+                        <Route path="/auth" element={<Auth/>}/>
+                        
                     </Routes>
                 </BrowserRouter>
-            </SuperTokensWrapper>
+          
         );
     }
 }
@@ -92,6 +77,7 @@ function A()
 export default App;
 
  function NavbarDemo() {
+  let nav=useNavigate();  
  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -107,8 +93,10 @@ export default App;
              <HoverBorderGradient
         containerClassName="rounded-full"
         as="button"
-        className="dark:bg-black font-[geist_mono] cursor-pointer bg-white text-black dark:text-white flex items-center space-x-2"
-      > My Account
+        className="z-40 dark:bg-black font-[geist_mono] cursor-pointer bg-white text-black dark:text-white flex items-center space-x-2"
+      onClick={()=>{
+        nav("/auth")
+      }}> My Account
         
       </HoverBorderGradient>
 
@@ -158,7 +146,7 @@ export default App;
 function Heading()
 {
   return(
-    <p className={"pt-30 text-center font-[geist_mono] text-3xl"}>
+    <p className={"pt-19 text-center font-[geist_mono] text-3xl"}>
   Getting your{" "}
   <Highlighter action="underline" color="#228B22">
    resume rejected?
@@ -175,19 +163,69 @@ function Heading()
 }
 function Input()
 {
+  let [input,setinput]=useState("");
+  let [msg,setmsg]=useState("");
   return (
-    <div className={"flex justify-center items-center mt-10  "}>
+   <div className="flex flex-col bgred-900 h-[300px] justify-around">
+     <div className={"flex justify-center items-center mt-10  "}>
    <div className={"w-[258px] bg-red900 "}>
     <FileUpload  />
    </div>
-      <Textarea placeholder="Drop your Resume,GitHub, LeetCode, Codeforces, or any other coding platform links."  className={"w-[30%] h-[2%] ml-2 mr-6 mt-5"}/>
+      <Textarea placeholder="Drop your Resume,GitHub, LeetCode, Codeforces, or any other coding platform links."  className={"w-[30%] h-[2%] ml-2 mr-6 mt-5"}
+      onChange={(event)=>{
+        setinput(event.target.value);
+      }}/>
      
-        <Button variant="outline" size="icon" aria-label="Submit" className={"mt-9"}>
+        <Button variant="outline" size="icon" aria-label="Submit" className={"mt-9"} onClick={async()=>{
+          let res=await analyze(input);
+          setmsg(res);
+        }}>
         <ArrowUpIcon />
       </Button>
+      
     </div>
+    <p className="text-center">{msg}</p>
+   </div>
   )
 
+}
+function Auth()
+{
+  return(
+
+
+  
+    <Card className="relative mx-auto w-full max-w-sm mt-12 pt-0">
+      <div className="absolute inset-0 z-30 aspect-video bg-black/35" />
+      <img
+        src="..\public\p2.jpg"
+        alt="Event cover"
+        className="relative z-20 aspect-video w-full object-cover mb-2"
+      />
+      <CardHeader>
+        <CardAction>
+          <Badge variant="secondary">OAuth</Badge>
+        </CardAction>
+        <CardTitle>Login or Sign Up</CardTitle>
+        <CardDescription>
+          Sign in to unlock all app features.
+        </CardDescription>
+      </CardHeader>
+      <CardFooter>
+        <Button className="w-full" onClick={()=>{
+          window.location.href="http://localhost:3000/google"
+        }}>
+          <div className="flex bg-red900 w-[80%] justify-center items-center">
+            <img className="mr-4" width="24" height="24" src="https://img.icons8.com/color/48/google-logo.png" alt="google-logo"/>
+            <p className="ml-4">Login with google</p>
+          </div>
+          </Button>
+      </CardFooter>
+    </Card>
+  )
+
+
+  
 }
 
 
